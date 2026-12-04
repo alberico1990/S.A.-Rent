@@ -12,6 +12,11 @@
   const contact = form.elements.namedItem('quote-contact');
   const returnGroup = document.getElementById(it ? 'ritorno-group' : 'return-group');
   const status = document.getElementById('quote-status');
+  const send = document.getElementById('quote-send');
+  const privacy = document.getElementById('quote-privacy');
+  const endpoint = /^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(form.dataset.endpoint)
+    ? form.dataset.endpoint : '';
+  let pending = false;
   const emailLink = document.getElementById('quote-email');
   const whatsappLink = document.getElementById('quote-whatsapp');
   const labels = it
@@ -44,10 +49,11 @@
     contact.setCustomValidity(value && (isEmail || isPhone) ? '' :
       (it ? 'Inserisci un indirizzo email o un numero di telefono valido.' : 'Enter a valid email address or phone number.'));
     whatsappLink.href = publicWhatsapp;
-    status.textContent = '';
+    if (!pending) status.textContent = '';
   }
 
   function draft(channel, event) {
+    if (pending) { event.preventDefault(); return; }
     update();
     if (!form.reportValidity()) {
       event.preventDefault();
@@ -68,12 +74,59 @@
       : 'Your request has not been sent yet. Press Send in the app you chose.';
   }
 
+  async function submit(event) {
+    event.preventDefault();
+    if (pending) return;
+    if (!endpoint) { draft('email', event); return; }
+    update();
+    if (!form.reportValidity()) return;
+
+    const value = contact.value.trim();
+    const trip = {
+      language: it ? 'it' : 'en',
+      service: selected(service), pickup: selected(pickup), destination: selected(destination),
+      departure: departure.value, timezone: 'Europe/Rome',
+      passengers: passengers.value, luggage: luggage.value
+    };
+    if (roundTrip()) trip.return = returnDate.value;
+    if (notes.value.trim()) trip.notes = notes.value.trim();
+    trip[/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'email' : 'phone'] = value;
+    trip._subject = subject;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    pending = true;
+    send.disabled = emailLink.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    status.textContent = it ? 'Invio in corso…' : 'Sending…';
+    try {
+      const result = await fetch(endpoint, {method: 'POST', credentials: 'omit', referrerPolicy: 'strict-origin-when-cross-origin',
+        headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+        body: JSON.stringify(trip), signal: controller.signal});
+      const data = await result.json();
+      if (!result.ok || !data || data.error || (Array.isArray(data.errors) && data.errors.length) ||
+          !(data.ok === true || typeof data.next === 'string')) throw new Error('Unconfirmed submission');
+      form.reset();
+      update();
+      status.textContent = it ? 'Richiesta ricevuta dal servizio. Ti risponderemo al recapito indicato.'
+        : 'Your request was received. We will reply using the contact details you provided.';
+    } catch {
+      status.textContent = it ? 'Non ho potuto confermare l’invio. I dati sono ancora nel modulo. Se non ricevi risposta, puoi contattarci via email o WhatsApp.'
+        : 'Sending could not be confirmed. Your details are still in the form. If you get no reply, contact us by email or WhatsApp.';
+    } finally {
+      clearTimeout(timer);
+      pending = false;
+      send.disabled = emailLink.disabled = false;
+      form.removeAttribute('aria-busy');
+    }
+  }
+
   form.addEventListener('input', update);
   form.addEventListener('change', update);
-  form.addEventListener('submit', event => { event.preventDefault(); draft('email', event); });
+  form.addEventListener('submit', submit);
   emailLink.addEventListener('click', event => draft('email', event));
   whatsappLink.addEventListener('click', event => draft('whatsapp', event));
   document.getElementById('national-transfer-card')?.addEventListener('click', () => queueMicrotask(update));
   update();
   emailLink.disabled = false;
+  if (endpoint) { send.hidden = privacy.hidden = false; send.disabled = false; }
 })();

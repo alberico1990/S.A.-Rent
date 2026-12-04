@@ -1132,7 +1132,7 @@
             </div>
             
             <div class="booking-form">
-                <form id="transfer-form">
+                <form id="transfer-form" method="post" data-endpoint="https://formspree.io/f/xvkrpnvj">
                     
                     <div class="form-group">
                         <label for="service-type">Service Type</label>
@@ -1225,11 +1225,13 @@
                         <small id="quote-contact-help">Enter a way for us to send your quote.</small>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:center">
-                        <button type="submit" class="btn btn-secondary" id="quote-email" disabled>Open email draft</button>
+                        <button type="submit" class="btn btn-primary" id="quote-send" disabled hidden>Send request</button>
+                        <button type="button" class="btn btn-secondary" id="quote-email" disabled>Open email draft</button>
                         <a id="quote-whatsapp" href="https://wa.me/393406210835" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Open WhatsApp draft</a>
                     </div>
-                    <p style="margin-top:.75rem">Choose a channel: you must confirm sending in the app. You can also contact us directly at <a href="mailto:info@sarent.it">info@sarent.it</a>.</p>
+                    <p style="margin-top:.75rem">If you use email or WhatsApp, confirm sending in the app. You can also contact us directly at <a href="mailto:info@sarent.it">info@sarent.it</a>.</p>
                     <noscript><p>To prepare a draft, enable JavaScript or use the contact details below.</p></noscript>
+                    <p id="quote-privacy" hidden style="margin-top:.75rem">We use your contact and trip details to reply to your quote request. If you send through the site, <a href="https://formspree.io/legal/privacy-policy/">Formspree</a> forwards your request to info@sarent.it and stores it in the service dashboard. Do not enter sensitive or payment information.</p>
                     <p id="quote-status" role="status" style="margin-top:.5rem"></p>
                 </form>
             </div>
@@ -1483,7 +1485,7 @@
         This site uses cookies to improve the experience. <button onclick="acceptCookies()">Accept</button>
     </div>
 
-    <script defer src="quote-form.js?v=1"></script>
+    <script defer src="quote-form.js?v=2"></script>
     <script>
         // Animations on load
         window.addEventListener('DOMContentLoaded', () => {

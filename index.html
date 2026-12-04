@@ -417,7 +417,7 @@
             </div>
 
             <div class="booking-form">
-                <form id="transfer-form">
+                <form id="transfer-form" method="post" data-endpoint="https://formspree.io/f/xvkrpnvj">
                     <div class="form-group">
                         <label for="tipo-servizio">Tipo di Servizio</label>
                         <select id="tipo-servizio" name="tipo-servizio" class="form-control" required>
@@ -490,11 +490,13 @@
                         <small id="quote-contact-help">Inserisci un recapito per ricevere il preventivo.</small>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:center">
-                        <button type="submit" class="btn btn-secondary" id="quote-email" disabled>Apri bozza email</button>
+                        <button type="submit" class="btn btn-primary" id="quote-send" disabled hidden>Invia richiesta</button>
+                        <button type="button" class="btn btn-secondary" id="quote-email" disabled>Apri bozza email</button>
                         <a id="quote-whatsapp" href="https://wa.me/393406210835" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Apri bozza WhatsApp</a>
                     </div>
-                    <p style="margin-top:.75rem">Scegli un canale: l’invio va confermato nell’app. Puoi contattarci anche direttamente a <a href="mailto:info@sarent.it">info@sarent.it</a>.</p>
+                    <p style="margin-top:.75rem">Se scegli email o WhatsApp, conferma l’invio nell’app. Puoi contattarci anche direttamente a <a href="mailto:info@sarent.it">info@sarent.it</a>.</p>
                     <noscript><p>Per preparare la bozza, abilita JavaScript oppure usa il recapito qui sotto.</p></noscript>
+                    <p id="quote-privacy" hidden style="margin-top:.75rem">Per rispondere al preventivo trattiamo il recapito e i dettagli del transfer. Se invii dal sito, la richiesta è inoltrata tramite <a href="https://formspree.io/legal/privacy-policy/">Formspree</a> a info@sarent.it e archiviata nel pannello del servizio. Non inserire dati sensibili o di pagamento.</p>
                     <p id="quote-status" role="status" style="margin-top:.5rem"></p>
 <div class="store-badges store-badges--form">
   <a href="https://play.google.com/store/apps/details?id=com.alberico.sarentapp"
@@ -743,7 +745,7 @@
         Questo sito utilizza cookie per migliorare l'esperienza. <button onclick="acceptCookies()">Accetta</button>
     </div>
 
-    <script defer src="quote-form.js?v=1"></script>
+    <script defer src="quote-form.js?v=2"></script>
 <script>
         // Animazioni al caricamento
         window.addEventListener('DOMContentLoaded', () => {

@@ -418,7 +418,6 @@
 
             <div class="booking-form">
                 <form id="transfer-form">
-                    <input type="hidden" name="_subject" value="Richiesta preventivo da S.A. Rent">
                     <div class="form-group">
                         <label for="tipo-servizio">Tipo di Servizio</label>
                         <select id="tipo-servizio" name="tipo-servizio" class="form-control" required>
@@ -476,17 +475,27 @@
                         <label for="bagagli">Numero Bagagli</label>
                         <select id="bagagli" name="bagagli" class="form-control" required>
                             <option value="" disabled selected>Seleziona...</option>
-                            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10+</option>
+                            <option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10+</option>
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="note">Note aggiuntive</label>
-                        <textarea id="note" name="note" class="form-control" rows="3" placeholder="Specifica eventuali richieste (Es. Bambini,Passeggini,...)"></textarea>
+                        <textarea id="note" name="note" maxlength="500" class="form-control" rows="3" placeholder="Specifica eventuali richieste (Es. Bambini,Passeggini,...)"></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-secondary" style="width: 100%;"><i class="fas fa-paper-plane"></i> Richiedi Preventivo</button>
-               </button>
+                    <div class="form-group">
+                        <label for="quote-contact">Email o telefono</label>
+                        <input type="text" id="quote-contact" name="quote-contact" class="form-control" maxlength="120" aria-describedby="quote-contact-help" required>
+                        <small id="quote-contact-help">Inserisci un recapito per ricevere il preventivo.</small>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:.75rem; align-items:center">
+                        <button type="submit" class="btn btn-secondary" id="quote-email" disabled>Apri bozza email</button>
+                        <a id="quote-whatsapp" href="https://wa.me/393406210835" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Apri bozza WhatsApp</a>
+                    </div>
+                    <p style="margin-top:.75rem">Scegli un canale: l’invio va confermato nell’app. Puoi contattarci anche direttamente a <a href="mailto:info@sarent.it">info@sarent.it</a>.</p>
+                    <noscript><p>Per preparare la bozza, abilita JavaScript oppure usa il recapito qui sotto.</p></noscript>
+                    <p id="quote-status" role="status" style="margin-top:.5rem"></p>
 <div class="store-badges store-badges--form">
   <a href="https://play.google.com/store/apps/details?id=com.alberico.sarentapp"
      target="_blank" rel="noopener nofollow noreferrer">
@@ -497,7 +506,6 @@
 
 
 				</form>
-                <div id="feedback-message" class="feedback-message"><i class="fas fa-check-circle"></i> Grazie! Ti risponderemo a breve.</div>
             </div>
         </div>
     </section>
@@ -735,41 +743,7 @@
         Questo sito utilizza cookie per migliorare l'esperienza. <button onclick="acceptCookies()">Accetta</button>
     </div>
 
-    <script>
-        // Mostra/nascondi campo ritorno
-        document.getElementById('tipo-servizio').addEventListener('change', function () {
-            document.getElementById('ritorno-group').style.display =
-                this.value === 'andata-ritorno' ? 'block' : 'none';
-        });
-</script>
-<script>
-  // Gestione form senza Formspree
-document.getElementById('transfer-form').addEventListener('submit', function (e) {
-    e.preventDefault();
-    const form = e.target;
-    const feedback = document.getElementById('feedback-message');
-
-    // Costruisci il corpo dell'email
-    const mailtoBody =
-        `Servizio: ${form['tipo-servizio'].value}\n` +
-        `Partenza: ${form['partenza'].value}\n` +
-        `Destinazione: ${form['destinazione'].value}\n` +
-        `Data: ${form['data-partenza'].value}\n` +
-        `Passeggeri: ${form['passeggeri'].value}\n` +
-        `Bagagli: ${form['bagagli'].value}\n` +
-        `Note: ${form['note'].value || 'Nessuna nota'}`;
-
-    // Apre il client di posta
-    window.location.href =
-        `mailto:info@sarent.it?subject=Richiesta%20preventivo&body=${encodeURIComponent(mailtoBody)}`;
-
-    // Messaggio di conferma sul sito
-    feedback.style.display = 'block';
-    form.reset();
-    setTimeout(() => { feedback.style.display = 'none'; }, 5000);
-});
-      
-</script>
+    <script defer src="quote-form.js?v=1"></script>
 <script>
         // Animazioni al caricamento
         window.addEventListener('DOMContentLoaded', () => {

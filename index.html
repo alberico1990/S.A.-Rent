@@ -743,68 +743,11 @@
         });
 </script>
 <script>
-// === Calendar endpoint ===
-// === Calendar endpoint ===
-const CAL_WEBAPP = "https://script.google.com/macros/s/AKfycbweLbcv6Gi4QBVYPlrzTJ01cyV27vZe0pj2IcNXsN_iz1AgfPZWVgbYgcuncQ6PIexZAA/exec";
-const CAL_KEY    = "K7gQw9rF2tZ6xBn3"; // stessa chiave di Code.gs
-
-function selText(id){
-  const el = document.getElementById(id);
-  const opt = el.options[el.selectedIndex];
-  return (opt && (opt.text || opt.value)) || "";
-}
-function addMinutesHHMM(hhmm, mins){
-  const [h,m] = hhmm.split(":").map(Number);
-  const d = new Date(0,0,1,h,m,0,0);
-  d.setMinutes(d.getMinutes()+mins);
-  return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
-}
-function sendToCalendar(form){
-  try{
-    const tipo    = selText('tipo-servizio');
-    const pickup  = selText('partenza');
-    const dropoff = selText('destinazione');
-    const note    = document.getElementById('note').value || "";
-
-    const startIso = document.getElementById('data-partenza').value; // "YYYY-MM-DDTHH:MM"
-    if(!startIso) return;
-    const [date, start] = startIso.split("T");
-
-    const retIso = document.getElementById('data-ritorno').value;
-    const end = retIso ? retIso.split("T")[1] : addMinutesHHMM(start, 120);
-
-    const title = `Transfer ${pickup} → ${dropoff} (${tipo})`;
-
-    const url = `${CAL_WEBAPP}?key=${encodeURIComponent(CAL_KEY)}`
-      + `&title=${encodeURIComponent(title)}`
-      + `&date=${encodeURIComponent(date)}`
-      + `&start=${encodeURIComponent(start)}`
-      + `&end=${encodeURIComponent(end)}`
-      + `&pickup=${encodeURIComponent(pickup)}`
-      + `&dropoff=${encodeURIComponent(dropoff)}`
-      + `&notes=${encodeURIComponent(note)}`
-      + `&remind=120`;
-
-    console.log("[CAL] ", url);
-
-    // Ping affidabile che non richiede CORS
-    try { const img = new Image(); img.src = url; } catch(e){}
-
-    // Secondo tentativo in parallelo, silenziato
-    fetch(url, { method: "GET", mode: "no-cors", keepalive: true }).catch(()=>{});
-  } catch(e){
-    console.warn("[CAL] errore locale:", e);
-  }
-}
-
-</script>
-<script>
   // Gestione form senza Formspree
 document.getElementById('transfer-form').addEventListener('submit', function (e) {
     e.preventDefault();
     const form = e.target;
     const feedback = document.getElementById('feedback-message');
-    sendToCalendar(form);
 
     // Costruisci il corpo dell'email
     const mailtoBody =
